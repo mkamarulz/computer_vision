@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Vision | Module 07: Ultralytics YOLO26</title>
+  <!-- Google Fonts: Roboto & Google Sans-like Plus Jakarta Sans / Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto+Mono:wght@400;500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Roboto', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace'],
+          },
+          colors: {
+            gsites: {
+              blue: '#1a73e8',
+              blueDark: '#1557b0',
+              blueLight: '#e8f0fe',
+              surface: '#ffffff',
+              bg: '#f8f9fa',
+              border: '#dadce0',
+              text: '#202124',
+              muted: '#5f6368',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      color: #202124;
+      background-color: #f8f9fa;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f3f4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bdc1c6;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #80868b;
+    }
+    /* Google Sites active tab underline */
+    .gsites-nav-btn {
+      position: relative;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .gsites-nav-btn.active {
+      color: #1a73e8;
+      font-weight: 500;
+    }
+    .gsites-nav-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 12px;
+      right: 12px;
+      height: 3px;
+      background-color: #1a73e8;
+      border-radius: 3px 3px 0 0;
+    }
+    /* Smooth collapsible accordion */
+    .accordion-content {
+      transition: max-height 0.25s ease-out, opacity 0.2s ease-out;
+    }
+    /* Range slider styling */
+    input[type="range"] {
+      accent-color: #1a73e8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP GOOGLE SITES PREVIEW UTILITY BAR                                  -->
+  <!-- ===================================================================== -->
+  <div class="bg-[#202124] text-white text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-50 border-b border-gray-700">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#1a73e8] text-white font-bold text-[11px] shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+        </svg>
+      </span>
+      <span class="font-medium tracking-wide text-gray-200">Google Sites Course Portal</span>
+      <span class="hidden sm:inline-block text-gray-500">|</span>
+      <span class="hidden sm:inline-block text-gray-400">Published Academic Site • Fall/Spring Curriculum</span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- View Mode Toggle: Tabbed Page View vs All-in-One Scroll View -->
+      <div class="flex items-center bg-gray-800 rounded-md p-0.5 border border-gray-700">
+        <button id="mode-paged" onclick="setViewMode('paged')" class="px-2.5 py-1 rounded text-[11px] font-medium bg-[#1a73e8] text-white transition">
+          Page View
+        </button>
+        <button id="mode-all" onclick="setViewMode('all')" class="px-2.5 py-1 rounded text-[11px] font-medium text-gray-300 hover:text-white transition">
+          Full Module Scroll
+        </button>
+      </div>
+      <button onclick="copyPageLink()" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+        <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        Copy Course URL
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GOOGLE SITES STICKY HEADER & NAVIGATION BAR                           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-gsites-border shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Site Logo & Title -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-lg bg-gsites-blue flex items-center justify-center text-white shadow-xs group-hover:bg-gsites-blueDark transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-base sm:text-lg font-display font-semibold text-gsites-text leading-tight">
+            Computer Vision
+          </div>
+          <div class="text-xs text-gsites-muted hidden sm:block">
+            Department of Computer Science • Module 07
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center h-full space-x-1" aria-label="Course Pages">
+        <button onclick="navigateTo('home')" data-nav="home" class="gsites-nav-btn active h-full px-3 text-sm text-gsites-muted hover:text-gsites-text hover:bg-gray-50 flex items-center">
+          Home
+        </button>
+        <button onclick="navigateTo('architecture')" data-nav="architecture" class="gsites-nav-btn h-full px-3 text-sm text-gsites-muted hover:text-gsites-text hover:bg-gray-50 flex items-center">
+          Architecture &amp; Setup
+        </button>
+        <button onclick="navigateTo('inference')" data-nav="inference" class="gsites-nav-btn h-full px-3 text-sm text-gsites-muted hover:text-gsites-text hover:bg-gray-50 flex items-center">
+          Running Inference
+        </button>
+        <button onclick="navigateTo('testing')" data-nav="testing" class="gsites-nav-btn h-full px-3 text-sm text-gsites-muted hover:text-gsites-text hover:bg-gray-50 flex items-center">
+          Testing &amp; Validation
+        </button>
+        <button onclick="navigateTo('colab')" data-nav="colab" class="gsites-nav-btn h-full px-3 text-sm text-gsites-muted hover:text-gsites-text hover:bg-gray-50 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          Colab Labwork
+        </button>
+        <button onclick="navigateTo('lab')" data-nav="lab" class="gsites-nav-btn h-full px-3 text-sm text-gsites-muted hover:text-gsites-text hover:bg-gray-50 flex items-center">
+          Lab &amp; Rubric
+        </button>
+      </nav>
+
+      <!-- Right Action & Mobile Menu Button -->
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gsites-blueLight text-gsites-blue border border-blue-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-gsites-blue animate-pulse"></span>
+          Ultralytics YOLO26
+        </span>
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-gsites-muted hover:bg-gray-100 focus:outline-none" aria-label="Toggle Navigation">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gsites-border px-4 py-2 space-y-1 shadow-md">
+      <button onclick="navigateTo('home'); toggleMobileMenu()" data-nav-mobile="home" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium bg-gsites-blueLight text-gsites-blue">
+        1. Home &amp; Course Overview
+      </button>
+      <button onclick="navigateTo('architecture'); toggleMobileMenu()" data-nav-mobile="architecture" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gsites-muted hover:bg-gray-50">
+        2. Architecture &amp; Environment Setup
+      </button>
+      <button onclick="navigateTo('inference'); toggleMobileMenu()" data-nav-mobile="inference" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gsites-muted hover:bg-gray-50">
+        3. Running Inference &amp; Simulator
+      </button>
+      <button onclick="navigateTo('testing'); toggleMobileMenu()" data-nav-mobile="testing" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gsites-muted hover:bg-gray-50">
+        4. Testing &amp; Quantitative Validation
+      </button>
+      <button onclick="navigateTo('colab'); toggleMobileMenu()" data-nav-mobile="colab" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gsites-muted hover:bg-gray-50">
+        5. Google Colab Labwork (All YOLO26 Features)
+      </button>
+      <button onclick="navigateTo('lab'); toggleMobileMenu()" data-nav-mobile="lab" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gsites-muted hover:bg-gray-50">
+        6. Hands-On Lab &amp; Rubric
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- ACADEMIC HERO BANNER (GOOGLE SITES STYLE HEADER BANNER)               -->
+  <!-- ===================================================================== -->
+  <section class="relative bg-gradient-to-br from-[#0f294a] via-[#174ea6] to-[#1a73e8] text-white overflow-hidden border-b border-blue-900">
+    <!-- Subtle Geometric Vision Grid Pattern -->
+    <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+    <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-blue-400 opacity-10 blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div class="max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-blue-100 text-xs font-medium mb-4 border border-white/20">
+            <span>Computer Vision</span>
+            <span>•</span>
+            <span>Module 07</span>
+            <span>•</span>
+            <span class="text-white font-semibold">Released Jan 2026</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-display font-bold tracking-tight leading-tight mb-4">
+            Real-Time Object Detection with Ultralytics YOLO26
+          </h1>
+          <p class="text-base sm:text-lg text-blue-100 font-light leading-relaxed max-w-2xl">
+            End-to-End NMS-free architecture, DFL-free detection heads, small-target label assignment, and rigorous quantitative validation protocols for production vision systems.
+          </p>
+        </div>
+
+        <!-- Course Quick Metadata Card -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-5 lg:w-80 shrink-0 shadow-lg">
+          <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold mb-3">Module Syllabus Snapshot</div>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span class="text-blue-100">Framework</span>
+              <span class="font-mono font-medium text-white">ultralytics &ge; 8.4</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span class="text-blue-100">Core Paradigm</span>
+              <span class="font-medium text-white">End-to-End NMS-Free</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span class="text-blue-100">Model Variants</span>
+              <span class="font-mono text-white">26n / 26s / 26m / 26l / 26x</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span class="text-blue-100">Colab Feature Labs</span>
+              <span class="font-medium text-emerald-300">8 Complete Modules</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-blue-100">Lab Deliverable</span>
+              <span class="font-medium text-amber-300">100 pts (Benchmarks)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1: HOME / COURSE OVERVIEW                                      -->
+    <!-- =================================================================== -->
+    <div id="page-home" class="course-section space-y-8">
+      <!-- Breadcrumb / Page Title Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gsites-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gsites-blue">Section 01 • Course Overview</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-gsites-text mt-1">Module Introduction &amp; Learning Objectives</h2>
+        </div>
+        <button onclick="navigateTo('architecture')" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-medium text-gsites-blue hover:text-gsites-blueDark bg-gsites-blueLight px-3.5 py-2 rounded-lg transition">
+          Next: Architecture &amp; Setup
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Learning Objectives Card -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-lg bg-gsites-blueLight text-gsites-blue flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">Module Learning Objectives</h3>
+            <p class="text-sm text-gsites-muted">By the conclusion of Module 07, students will be able to:</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200 flex gap-3.5">
+            <span class="w-7 h-7 rounded-full bg-gsites-blue text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <h4 class="font-medium text-gsites-text text-sm sm:text-base">Architectural Comprehension</h4>
+              <p class="text-sm text-gsites-muted mt-1">Analyze YOLO26's architectural breakthroughs—including native end-to-end NMS-free inference, DFL removal, ProgLoss + STAL, and the MuSGD optimizer.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200 flex gap-3.5">
+            <span class="w-7 h-7 rounded-full bg-gsites-blue text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <h4 class="font-medium text-gsites-text text-sm sm:text-base">Environment &amp; Hardware Setup</h4>
+              <p class="text-sm text-gsites-muted mt-1">Configure a reproducible Python/PyTorch environment with Ultralytics and verify CUDA GPU acceleration vs. CPU fallback execution.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200 flex gap-3.5">
+            <span class="w-7 h-7 rounded-full bg-gsites-blue text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <h4 class="font-medium text-gsites-text text-sm sm:text-base">Multi-Modal Inference &amp; Edge Export</h4>
+              <p class="text-sm text-gsites-muted mt-1">Execute single-image, batch directory, and real-time video/webcam streams via both Python SDK and CLI, and export to ONNX/TensorRT.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200 flex gap-3.5">
+            <span class="w-7 h-7 rounded-full bg-gsites-blue text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <div>
+              <h4 class="font-medium text-gsites-text text-sm sm:text-base">Validation &amp; Stress-Testing</h4>
+              <p class="text-sm text-gsites-muted mt-1">Differentiate formal dataset validation (mAP50, mAP50-95, PR curves) from out-of-distribution edge-case stress testing (blur, occlusion, low light).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What's New in YOLO26 (4 Key Architectural Upgrades) -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded bg-blue-50 text-gsites-blue text-xs font-semibold mb-1">Released January 2026 by Ultralytics</span>
+            <h3 class="text-xl font-display font-semibold text-gsites-text">What's New in YOLO26? Core Architectural Upgrades</h3>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Upgrade 1 -->
+          <div class="border border-gsites-border rounded-xl p-5 hover:border-gsites-blue transition bg-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-gsites-blue font-mono text-xs font-semibold">01 / POST-PROCESSING</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Up to 43% Faster CPU</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Native End-to-End NMS-Free Inference</h4>
+            <p class="text-sm text-gsites-muted leading-relaxed">
+              Eliminates traditional Non-Maximum Suppression (NMS) post-processing by using a dual-assignment training head (one-to-many + one-to-one matching). At inference time, YOLO26 outputs final non-duplicate detections directly, removing latency bottlenecks and complex NMS threshold tuning on edge devices.
+            </p>
+          </div>
+
+          <!-- Upgrade 2 -->
+          <div class="border border-gsites-border rounded-xl p-5 hover:border-gsites-blue transition bg-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-gsites-blue font-mono text-xs font-semibold">02 / DETECTION HEAD</span>
+              <span class="text-xs font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Edge-Optimized</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Distribution Focal Loss (DFL) Removal</h4>
+            <p class="text-sm text-gsites-muted leading-relaxed">
+              Removes the heavy integral projection layers required by Distribution Focal Loss in YOLOv8/11. Direct bounding-box regression significantly reduces parameter overhead, simplifies ONNX/TensorRT/CoreML graph export, and avoids quantization precision drops on INT8 NPUs.
+            </p>
+          </div>
+
+          <!-- Upgrade 3 -->
+          <div class="border border-gsites-border rounded-xl p-5 hover:border-gsites-blue transition bg-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-gsites-blue font-mono text-xs font-semibold">03 / LABEL ASSIGNMENT</span>
+              <span class="text-xs font-medium text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Small-Object Boost</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">ProgLoss + STAL (Small-Target-Aware)</h4>
+            <p class="text-sm text-gsites-muted leading-relaxed">
+              Combines <strong>Progressive Loss Balancing (ProgLoss)</strong>—which dynamically re-weights classification vs. box regression loss across training epochs—with <strong>STAL</strong> to prevent small distant objects (e.g., aerial drones, distant pedestrians, PCB defects) from being starved of positive anchor assignments.
+            </p>
+          </div>
+
+          <!-- Upgrade 4 -->
+          <div class="border border-gsites-border rounded-xl p-5 hover:border-gsites-blue transition bg-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-gsites-blue font-mono text-xs font-semibold">04 / OPTIMIZATION</span>
+              <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Faster Convergence</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Hybrid MuSGD Optimizer</h4>
+            <p class="text-sm text-gsites-muted leading-relaxed">
+              Introduces <strong>MuSGD</strong>, a hybrid optimizer blending traditional SGD momentum with matrix-orthogonalized updates inspired by Muon (used in modern LLM pretraining). Stabilizes gradient conditioning across deep CSP/C3k2 backbones for faster convergence on custom datasets.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model Scale Comparison Table -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs overflow-hidden">
+        <div class="p-6 sm:px-8 border-b border-gsites-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">YOLO26 Pretrained Model Variants &amp; Benchmarks</h3>
+            <p class="text-sm text-gsites-muted mt-0.5">Evaluated on COCO val2017 (640&times;640 input resolution, End-to-End NMS-Free inference)</p>
+          </div>
+          <span class="text-xs font-mono bg-gray-100 text-gsites-muted px-3 py-1.5 rounded-md border border-gray-200 self-start sm:self-auto">
+            GPU: NVIDIA T4 TensorRT FP16
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#f8f9fa] border-b border-gsites-border text-xs font-semibold uppercase tracking-wider text-gsites-muted">
+                <th class="py-3.5 px-6">Model Weights</th>
+                <th class="py-3.5 px-4">Scale Tier</th>
+                <th class="py-3.5 px-4">COCO mAP<sup>val</sup><sub>50-95</sub> (NMS-Free)</th>
+                <th class="py-3.5 px-4">File Size (FP32)</th>
+                <th class="py-3.5 px-4">T4 TensorRT Latency</th>
+                <th class="py-3.5 px-6">Recommended Deployment Target</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+              <tr class="hover:bg-blue-50/40 transition">
+                <td class="py-3.5 px-6 font-mono font-medium text-gsites-blue">yolo26n.pt</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-medium">Nano</span></td>
+                <td class="py-3.5 px-4 font-semibold text-gsites-text">40.1%</td>
+                <td class="py-3.5 px-4 font-mono text-gsites-muted">5.3 MB</td>
+                <td class="py-3.5 px-4 font-mono text-emerald-700 font-medium">1.7 ms</td>
+                <td class="py-3.5 px-6 text-gsites-muted">Raspberry Pi, mobile NPUs, micro-edge</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40 transition">
+                <td class="py-3.5 px-6 font-mono font-medium text-gsites-blue">yolo26s.pt</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-medium">Small</span></td>
+                <td class="py-3.5 px-4 font-semibold text-gsites-text">47.2%</td>
+                <td class="py-3.5 px-4 font-mono text-gsites-muted">19.5 MB</td>
+                <td class="py-3.5 px-4 font-mono text-emerald-700 font-medium">2.5 ms</td>
+                <td class="py-3.5 px-6 text-gsites-muted">Jetson Orin Nano, balanced real-time streams</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40 transition">
+                <td class="py-3.5 px-6 font-mono font-medium text-gsites-blue">yolo26m.pt</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-xs font-medium">Medium</span></td>
+                <td class="py-3.5 px-4 font-semibold text-gsites-text">51.8%</td>
+                <td class="py-3.5 px-4 font-mono text-gsites-muted">42.1 MB</td>
+                <td class="py-3.5 px-4 font-mono text-amber-700 font-medium">4.7 ms</td>
+                <td class="py-3.5 px-6 text-gsites-muted">Industrial inspection, multi-camera NVR</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40 transition">
+                <td class="py-3.5 px-6 font-mono font-medium text-gsites-blue">yolo26l.pt</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-xs font-medium">Large</span></td>
+                <td class="py-3.5 px-4 font-semibold text-gsites-text">54.6%</td>
+                <td class="py-3.5 px-4 font-mono text-gsites-muted">68.4 MB</td>
+                <td class="py-3.5 px-4 font-mono text-amber-700 font-medium">7.2 ms</td>
+                <td class="py-3.5 px-6 text-gsites-muted">Autonomous robotics, dense urban scenes</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40 transition">
+                <td class="py-3.5 px-6 font-mono font-medium text-gsites-blue">yolo26x.pt</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-medium">Extra-Large</span></td>
+                <td class="py-3.5 px-4 font-semibold text-gsites-text">56.9%</td>
+                <td class="py-3.5 px-4 font-mono text-gsites-muted">113.2 MB</td>
+                <td class="py-3.5 px-4 font-mono text-rose-700 font-medium">11.8 ms</td>
+                <td class="py-3.5 px-6 text-gsites-muted">Cloud GPU inference, auto-labeling teacher</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 2: ARCHITECTURE & ENVIRONMENT SETUP                            -->
+    <!-- =================================================================== -->
+    <div id="page-architecture" class="course-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gsites-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gsites-blue">Section 02 • Environment Configuration</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-gsites-text mt-1">Python Environment &amp; Hardware Verification</h2>
+        </div>
+        <button onclick="navigateTo('inference')" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-medium text-gsites-blue hover:text-gsites-blueDark bg-gsites-blueLight px-3.5 py-2 rounded-lg transition">
+          Next: Running Inference
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Step-by-step Setup Guide -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8 space-y-6">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="px-2.5 py-0.5 rounded bg-gsites-blue text-white text-xs font-bold">STEP 1</span>
+              <h3 class="text-lg font-display font-semibold text-gsites-text">Create Virtual Environment &amp; Install Ultralytics</h3>
+            </div>
+            <p class="text-sm text-gsites-muted mb-3">
+              Isolate your computer vision dependencies using Conda or Python <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">venv</code> (Python 3.9–3.12 recommended). Installing <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">ultralytics</code> automatically pulls PyTorch, OpenCV, and YOLO26 model definitions.
+            </p>
+
+            <!-- Dark Slate Code Block -->
+            <div class="rounded-lg overflow-hidden bg-[#1e293b] text-gray-100 border border-slate-700 shadow-xs">
+              <div class="flex items-center justify-between px-4 py-2 bg-[#0f172a] border-b border-slate-700 text-xs text-slate-400">
+                <span class="font-mono">bash • Terminal Setup</span>
+                <button onclick="copyCodeBlock('code-install', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre id="code-install" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code># 1. Create and activate an isolated Python environment
+python -m venv yolo26_env
+source yolo26_env/bin/activate   # On Windows: yolo26_env\Scripts\activate
+
+# 2. Upgrade pip and install the latest Ultralytics package
+pip install --upgrade pip
+pip install ultralytics
+
+# 3. Optional: Install ONNX &amp; TensorRT export dependencies
+pip install onnx onnxslim onnxruntime-gpu</code></pre>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="px-2.5 py-0.5 rounded bg-gsites-blue text-white text-xs font-bold">STEP 2</span>
+              <h3 class="text-lg font-display font-semibold text-gsites-text">Verify CUDA GPU Acceleration &amp; Ultralytics Checks</h3>
+            </div>
+            <p class="text-sm text-gsites-muted mb-3">
+              Before running benchmarks, verify that PyTorch recognizes your NVIDIA GPU (<code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">cuda:0</code>) or Apple Silicon MPS, and run <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">ultralytics.checks()</code>.
+            </p>
+
+            <div class="rounded-lg overflow-hidden bg-[#1e293b] text-gray-100 border border-slate-700 shadow-xs">
+              <div class="flex items-center justify-between px-4 py-2 bg-[#0f172a] border-b border-slate-700 text-xs text-slate-400">
+                <span class="font-mono">python • verify_env.py</span>
+                <button onclick="copyCodeBlock('code-verify', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre id="code-verify" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code>import torch
+import ultralytics
+
+# Run built-in Ultralytics environment diagnostics
+ultralytics.checks()
+
+# Explicit hardware acceleration check
+print(f"PyTorch Version : {torch.__version__}")
+print(f"CUDA Available  : {torch.cuda.is_available()}")
+if torch.cuda.is_available():
+    print(f"Active GPU      : {torch.cuda.get_device_name(0)}")
+elif torch.backends.mps.is_available():
+    print("Active Device   : Apple Silicon MPS")
+else:
+    print("Active Device   : CPU (YOLO26 NMS-free boosts CPU speed ~43%)")</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar: Collapsible FAQ / Troubleshooting Accordions (Google Sites Component) -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-5">
+            <h3 class="text-base font-display font-semibold text-gsites-text mb-3 flex items-center gap-2">
+              <svg class="w-5 h-5 text-gsites-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Setup Notes &amp; Troubleshooting
+            </h3>
+            <div class="divide-y divide-gray-200">
+              <!-- Collapsible 1 -->
+              <div class="py-3">
+                <button onclick="toggleAccordion('acc-1')" class="w-full flex items-center justify-between text-left text-sm font-medium text-gsites-text hover:text-gsites-blue">
+                  <span>Why is CUDA returning False?</span>
+                  <svg id="icon-acc-1" class="w-4 h-4 text-gsites-muted transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="acc-1" class="hidden mt-2 text-xs text-gsites-muted leading-relaxed">
+                  Default <code class="font-mono bg-gray-100 px-1 rounded">pip install torch</code> on Windows/Linux sometimes installs the CPU-only wheel if CUDA drivers aren't matched. Reinstall PyTorch with the CUDA 12.x index URL from <span class="underline">pytorch.org</span> before running YOLO26.
+                </div>
+              </div>
+
+              <!-- Collapsible 2 -->
+              <div class="py-3">
+                <button onclick="toggleAccordion('acc-2')" class="w-full flex items-center justify-between text-left text-sm font-medium text-gsites-text hover:text-gsites-blue">
+                  <span>Automatic Weight Downloading</span>
+                  <svg id="icon-acc-2" class="w-4 h-4 text-gsites-muted transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="acc-2" class="hidden mt-2 text-xs text-gsites-muted leading-relaxed">
+                  Passing <code class="font-mono bg-gray-100 px-1 rounded">YOLO("yolo26n.pt")</code> automatically fetches official GitHub release weights into your current working directory on first execution.
+                </div>
+              </div>
+
+              <!-- Collapsible 3 -->
+              <div class="py-3">
+                <button onclick="toggleAccordion('acc-3')" class="w-full flex items-center justify-between text-left text-sm font-medium text-gsites-text hover:text-gsites-blue">
+                  <span>Google Colab GPU Runtime</span>
+                  <svg id="icon-acc-3" class="w-4 h-4 text-gsites-muted transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="acc-3" class="hidden mt-2 text-xs text-gsites-muted leading-relaxed">
+                  If working on a laptop without a dedicated GPU, open Google Colab, navigate to <strong>Runtime &rarr; Change runtime type &rarr; T4 GPU</strong>, and run <code class="font-mono bg-gray-100 px-1 rounded">!pip install ultralytics</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architectural Diagram Summary Card -->
+          <div class="bg-gsites-blueLight/70 rounded-xl border border-blue-200 p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-gsites-blue mb-1.5">Pipeline Comparison</div>
+            <h4 class="text-sm font-semibold text-gsites-text mb-2">Legacy YOLO vs. YOLO26 Pipeline</h4>
+            <div class="space-y-2 text-xs">
+              <div class="bg-white p-2.5 rounded border border-blue-100">
+                <span class="font-semibold text-gray-500 block mb-0.5">Legacy (YOLOv8 / v11):</span>
+                <span class="font-mono text-gray-700">Input &rarr; Backbone &rarr; Neck &rarr; DFL Head &rarr; <span class="text-rose-600 font-semibold">NMS Post-Proc</span> &rarr; Boxes</span>
+              </div>
+              <div class="bg-white p-2.5 rounded border border-blue-300 shadow-2xs">
+                <span class="font-semibold text-gsites-blue block mb-0.5">YOLO26 (End-to-End):</span>
+                <span class="font-mono text-gray-900">Input &rarr; Backbone &rarr; Neck &rarr; <span class="text-emerald-700 font-semibold">DFL-Free 1-to-1 Head</span> &rarr; Final Boxes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 3: RUNNING INFERENCE & INTERACTIVE SIMULATOR                   -->
+    <!-- =================================================================== -->
+    <div id="page-inference" class="course-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gsites-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gsites-blue">Section 03 • Execution &amp; Deployment</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-gsites-text mt-1">Running Inference &amp; Parameter Tuning</h2>
+        </div>
+        <button onclick="navigateTo('testing')" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-medium text-gsites-blue hover:text-gsites-blueDark bg-gsites-blueLight px-3.5 py-2 rounded-lg transition">
+          Next: Testing &amp; Validation
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- INTERACTIVE CODE SWITCHER (PYTHON SDK vs CLI COMMAND) -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs overflow-hidden">
+        <div class="p-6 sm:px-8 border-b border-gsites-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">Interactive YOLO26 Inference &amp; Export Code Cookbook</h3>
+            <p class="text-sm text-gsites-muted mt-0.5">Toggle between the Python API and Ultralytics CLI across common vision workflows.</p>
+          </div>
+
+          <!-- Python vs CLI Mode Switcher -->
+          <div class="inline-flex rounded-lg bg-gray-100 p-1 border border-gray-200 self-start md:self-auto">
+            <button id="lang-python" onclick="switchCodeLang('python')" class="px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-gsites-blue shadow-xs transition">
+              Python SDK
+            </button>
+            <button id="lang-cli" onclick="switchCodeLang('cli')" class="px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium text-gsites-muted hover:text-gsites-text transition">
+              CLI Command
+            </button>
+          </div>
+        </div>
+
+        <!-- Scenario Sub-Tabs -->
+        <div class="bg-[#f8f9fa] px-6 sm:px-8 border-b border-gsites-border flex overflow-x-auto gap-2 pt-2">
+          <button onclick="switchCodeTask('image')" data-task="image" class="task-tab px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-gsites-blue text-gsites-blue whitespace-nowrap">
+            1. Image &amp; Folder Inference
+          </button>
+          <button onclick="switchCodeTask('stream')" data-task="stream" class="task-tab px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gsites-muted hover:text-gsites-text whitespace-nowrap">
+            2. Real-Time Video &amp; Webcam Stream
+          </button>
+          <button onclick="switchCodeTask('export')" data-task="export" class="task-tab px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gsites-muted hover:text-gsites-text whitespace-nowrap">
+            3. Edge Export (ONNX / TensorRT / OpenVINO / CoreML)
+          </button>
+        </div>
+
+        <!-- Code Display Box -->
+        <div class="p-6 sm:p-8 bg-white">
+          <div class="rounded-lg overflow-hidden bg-[#1e293b] text-gray-100 border border-slate-700">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-[#0f172a] border-b border-slate-700 text-xs text-slate-400">
+              <span id="active-code-filename" class="font-mono text-slate-300">infer_images.py</span>
+              <button onclick="copyCodeBlock('active-code-content', this)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Copy Snippet</span>
+              </button>
+            </div>
+            <pre id="active-code-content" class="p-4 sm:p-5 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed text-slate-100"></pre>
+          </div>
+          <p id="active-code-note" class="text-xs text-gsites-muted mt-3 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-gsites-blue shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Note: YOLO26 performs end-to-end NMS-free inference natively; setting <code class="font-mono bg-gray-100 px-1 rounded">conf=0.25</code> filters low-confidence predictions directly from the 1-to-1 head.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- INTERACTIVE INFERENCE PARAMETER SIMULATOR                         -->
+      <!-- ================================================================= -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-blue-50 text-gsites-blue text-xs font-semibold mb-1">
+              Interactive Vision Lab Widget
+            </span>
+            <h3 class="text-xl font-display font-semibold text-gsites-text">YOLO26 Inference Parameter &amp; Model Scale Simulator</h3>
+            <p class="text-sm text-gsites-muted mt-0.5">
+              Adjust the <strong>Confidence Threshold</strong>, <strong>IoU / Overlap Sensitivity</strong>, and <strong>Model Scale (yolo26n vs. yolo26x)</strong> to observe trade-offs between false positives, missed small targets, and latency.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Canvas Simulation Viewport (7 cols) -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="relative rounded-xl overflow-hidden border border-gray-300 bg-slate-900 shadow-inner">
+              <!-- Top HUD Overlay -->
+              <div class="bg-slate-900/90 backdrop-blur-xs text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-slate-700">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span id="sim-hud-model">MODEL: yolo26n.pt (NMS-Free)</span>
+                </div>
+                <div class="flex items-center gap-3 text-slate-300">
+                  <span id="sim-hud-latency">Latency: 1.7 ms</span>
+                  <span id="sim-hud-count" class="text-blue-300 font-semibold">Detections: 6</span>
+                </div>
+              </div>
+
+              <!-- Responsive HTML5 Canvas -->
+              <div id="sim-canvas-wrapper" class="w-full aspect-[16/10] relative">
+                <canvas id="simCanvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Legend Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#f8f9fa] border border-gray-200 text-xs text-gsites-muted">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-xs border-2 border-emerald-500 bg-emerald-500/20 inline-block"></span>
+                  True Positive Detection
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-xs border-2 border-amber-500 bg-amber-500/20 inline-block"></span>
+                  Small-Target (STAL Sensitive)
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-xs border-2 border-rose-500 bg-rose-500/20 inline-block"></span>
+                  False Positive (Low Conf)
+                </span>
+              </div>
+              <span class="font-mono text-[11px]">Scene: Campus Crosswalk (640&times;400)</span>
+            </div>
+          </div>
+
+          <!-- Controls & Real-Time Diagnostic Panel (5 cols) -->
+          <div class="lg:col-span-5 bg-[#f8f9fa] rounded-xl border border-gray-200 p-5 space-y-5">
+            <!-- Control 1: Model Scale Toggle -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gsites-muted mb-2">
+                1. Select YOLO26 Architecture Scale
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="sim-btn-nano" onclick="setSimModel('nano')" class="py-2.5 px-3 rounded-lg border-2 border-gsites-blue bg-white text-left shadow-2xs transition">
+                  <div class="font-mono text-xs font-bold text-gsites-blue">yolo26n.pt</div>
+                  <div class="text-[11px] text-gsites-muted mt-0.5">5.3 MB • Fast Edge (1.7ms)</div>
+                </button>
+                <button id="sim-btn-xlarge" onclick="setSimModel('xlarge')" class="py-2.5 px-3 rounded-lg border border-gray-300 bg-white hover:border-gray-400 text-left transition">
+                  <div class="font-mono text-xs font-bold text-gsites-text">yolo26x.pt</div>
+                  <div class="text-[11px] text-gsites-muted mt-0.5">113.2 MB • Max Accuracy (11.8ms)</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Control 2: Confidence Threshold Slider -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sim-conf-slider" class="text-xs font-semibold uppercase tracking-wider text-gsites-muted">
+                  2. Confidence Threshold (<code class="font-mono lowercase text-gsites-text">conf</code>)
+                </label>
+                <span id="sim-conf-val" class="font-mono text-sm font-bold text-gsites-blue bg-blue-50 px-2 py-0.5 rounded border border-blue-200">0.35</span>
+              </div>
+              <input id="sim-conf-slider" type="range" min="0.10" max="0.90" step="0.05" value="0.35" oninput="updateSimulator()" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-gsites-muted mt-1">
+                <span>0.10 (More False Positives)</span>
+                <span>0.90 (Missed Objects)</span>
+              </div>
+            </div>
+
+            <!-- Control 3: IoU / Crowded Overlap Filter Slider -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sim-iou-slider" class="text-xs font-semibold uppercase tracking-wider text-gsites-muted">
+                  3. Overlap / Crowded Scene Filter (<code class="font-mono lowercase text-gsites-text">iou</code>)
+                </label>
+                <span id="sim-iou-val" class="font-mono text-sm font-bold text-gsites-blue bg-blue-50 px-2 py-0.5 rounded border border-blue-200">0.70</span>
+              </div>
+              <input id="sim-iou-slider" type="range" min="0.20" max="0.95" step="0.05" value="0.70" oninput="updateSimulator()" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-gsites-muted mt-1">
+                <span>0.20 (Suppresses Occluded)</span>
+                <span>0.95 (Retains Overlapping)</span>
+              </div>
+            </div>
+
+            <!-- Live Diagnostic Feedback Box -->
+            <div class="bg-white rounded-lg border border-gray-200 p-4 space-y-2.5">
+              <div class="text-xs font-semibold text-gsites-text flex items-center justify-between">
+                <span>Live Detection Telemetry</span>
+                <span id="sim-status-badge" class="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700">Balanced</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                <div class="p-2 rounded bg-emerald-50/70 border border-emerald-100">
+                  <div id="sim-tp-count" class="text-base font-bold text-emerald-700 font-mono">6</div>
+                  <div class="text-[10px] text-emerald-800 uppercase font-medium">Detected (TP)</div>
+                </div>
+                <div class="p-2 rounded bg-rose-50/70 border border-rose-100">
+                  <div id="sim-fp-count" class="text-base font-bold text-rose-700 font-mono">0</div>
+                  <div class="text-[10px] text-rose-800 uppercase font-medium">False Pos (FP)</div>
+                </div>
+                <div class="p-2 rounded bg-amber-50/70 border border-amber-100">
+                  <div id="sim-fn-count" class="text-base font-bold text-amber-700 font-mono">2</div>
+                  <div class="text-[10px] text-amber-800 uppercase font-medium">Missed (FN)</div>
+                </div>
+              </div>
+              <p id="sim-explanation" class="text-xs text-gsites-muted leading-relaxed pt-1">
+                At <strong>conf=0.35</strong> with <strong>yolo26n</strong>, primary vehicles and nearby pedestrians are cleanly detected, while distant small objects (drone &amp; far traffic cone) fall just below threshold. Switch to <strong>yolo26x</strong> to leverage higher-capacity STAL feature maps!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 4: TESTING & QUANTITATIVE VALIDATION                           -->
+    <!-- =================================================================== -->
+    <div id="page-testing" class="course-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gsites-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gsites-blue">Section 04 • Quality Assurance &amp; Metrics</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-gsites-text mt-1">Quantitative Validation vs. Real-World Stress Testing</h2>
+        </div>
+        <button onclick="navigateTo('colab')" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-medium text-gsites-blue hover:text-gsites-blueDark bg-gsites-blueLight px-3.5 py-2 rounded-lg transition">
+          Next: Colab Labwork
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Distinction Cards: Evaluation vs. Testing -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Model Evaluation -->
+        <div class="bg-white rounded-xl border-t-4 border-t-gsites-blue border-x border-b border-gsites-border shadow-xs p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-gsites-blue bg-blue-50 px-2.5 py-1 rounded">1. Model Evaluation</span>
+            <span class="font-mono text-xs text-gsites-muted">model.val()</span>
+          </div>
+          <h3 class="text-lg font-display font-semibold text-gsites-text mb-2">Labeled Validation &amp; Test Split Benchmarks</h3>
+          <p class="text-sm text-gsites-muted mb-4 leading-relaxed">
+            Measures statistical accuracy against ground-truth bounding-box annotations on held-out <code class="font-mono text-xs bg-gray-100 px-1 rounded">val</code> or <code class="font-mono text-xs bg-gray-100 px-1 rounded">test</code> splits using standardized COCO metrics:
+          </p>
+          <ul class="space-y-2 text-sm text-gsites-text">
+            <li class="flex items-start gap-2">
+              <span class="text-gsites-blue font-bold">&bull;</span>
+              <span><strong>Precision (P):</strong> Fraction of predicted boxes that are genuinely correct (<code class="font-mono text-xs">TP / (TP + FP)</code>).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-gsites-blue font-bold">&bull;</span>
+              <span><strong>Recall (R):</strong> Fraction of all ground-truth objects successfully found (<code class="font-mono text-xs">TP / (TP + FN)</code>).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-gsites-blue font-bold">&bull;</span>
+              <span><strong>mAP50 &amp; mAP50-95:</strong> Mean Average Precision at IoU=0.50, and averaged across IoU thresholds from 0.50 to 0.95 (step 0.05) for tight localization accuracy.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Model Testing -->
+        <div class="bg-white rounded-xl border-t-4 border-t-emerald-600 border-x border-b border-gsites-border shadow-xs p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded">2. Model Testing</span>
+            <span class="font-mono text-xs text-gsites-muted">Stress &amp; Edge Cases</span>
+          </div>
+          <h3 class="text-lg font-display font-semibold text-gsites-text mb-2">Unseen Real-World Edge Cases &amp; Integrity Checks</h3>
+          <p class="text-sm text-gsites-muted mb-4 leading-relaxed">
+            High mAP on clean benchmark datasets does not guarantee field reliability. Behavioral testing probes failure modes prior to deployment:
+          </p>
+          <ul class="space-y-2 text-sm text-gsites-text">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">&bull;</span>
+              <span><strong>Environmental Perturbations:</strong> Motion blur from fast camera panning, low-light/nighttime sensor noise, rain/fog glare, and lens smudges.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">&bull;</span>
+              <span><strong>Heavy Occlusion &amp; Scale Extremes:</strong> Crowded scenes where objects overlap &gt;60%, or tiny distant targets occupying &lt;16&times;16 pixels.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">&bull;</span>
+              <span><strong>Data Leakage Audits:</strong> Ensuring near-duplicate video frames or identical backgrounds never appear in both <code class="font-mono text-xs">train</code> and <code class="font-mono text-xs">test</code> sets.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Validation Code & Output Artifacts Guide -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8 space-y-6">
+        <div>
+          <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">Executing Quantitative Validation &amp; Interpreting Artifacts</h3>
+          <p class="text-sm text-gsites-muted mt-1">
+            Running <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">model.val()</code> evaluates YOLO26 across all classes and generates diagnostic plots in <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">runs/detect/val/</code>.
+          </p>
+        </div>
+
+        <div class="rounded-lg overflow-hidden bg-[#1e293b] text-gray-100 border border-slate-700">
+          <div class="flex items-center justify-between px-4 py-2 bg-[#0f172a] border-b border-slate-700 text-xs text-slate-400">
+            <span class="font-mono">python • validate_yolo26.py</span>
+            <button onclick="copyCodeBlock('code-val', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre id="code-val" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code>from ultralytics import YOLO
+
+# Load pretrained or custom fine-tuned YOLO26 model
+model = YOLO("yolo26s.pt")
+
+# Run formal validation on the held-out test split
+metrics = model.val(
+    data="coco8.yaml",   # Dataset YAML configuration
+    split="test",        # Evaluate on 'val' or 'test' split
+    imgsz=640,           # Standardized evaluation resolution
+    batch=16,
+    conf=0.001,          # Low conf threshold required for full PR-curve integration
+    plots=True           # Saves confusion_matrix.png, PR_curve.png, F1_curve.png
+)
+
+# Extract key scalar metrics programmatically
+print(f"mAP50-95 : {metrics.box.map:.4f}")
+print(f"mAP50    : {metrics.box.map50:.4f}")
+print(f"Precision: {metrics.box.mp:.4f}")
+print(f"Recall   : {metrics.box.mr:.4f}")</code></pre>
+        </div>
+
+        <!-- 3 Output Artifacts Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200">
+            <div class="font-mono text-xs font-bold text-gsites-blue mb-1">confusion_matrix.png</div>
+            <h4 class="text-sm font-semibold text-gsites-text mb-1">Class Confusion Matrix</h4>
+            <p class="text-xs text-gsites-muted leading-relaxed">
+              Reveals inter-class misclassifications (e.g., <em>truck</em> predicted as <em>bus</em>) as well as background False Positives (top row) and missed False Negatives (rightmost column).
+            </p>
+          </div>
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200">
+            <div class="font-mono text-xs font-bold text-gsites-blue mb-1">PR_curve.png</div>
+            <h4 class="text-sm font-semibold text-gsites-text mb-1">Precision-Recall Curve</h4>
+            <p class="text-xs text-gsites-muted leading-relaxed">
+              Plots Precision vs. Recall as confidence sweeps from 1.0 to 0.0. The area under each class curve equals its Average Precision (AP); curves hugging the top-right corner indicate strong detectors.
+            </p>
+          </div>
+          <div class="p-4 rounded-lg bg-[#f8f9fa] border border-gray-200">
+            <div class="font-mono text-xs font-bold text-gsites-blue mb-1">F1_curve.png</div>
+            <h4 class="text-sm font-semibold text-gsites-text mb-1">F1-Confidence Curve</h4>
+            <p class="text-xs text-gsites-muted leading-relaxed">
+              Identifies the exact optimal <code class="font-mono bg-white px-1 rounded">conf</code> threshold that maximizes the harmonic mean of Precision and Recall for production deployment.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- INTERACTIVE METRIC CALCULATOR & CONFUSION MATRIX EXPLAINER        -->
+      <!-- ================================================================= -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8">
+        <div class="mb-6">
+          <span class="inline-block px-2.5 py-0.5 rounded bg-blue-50 text-gsites-blue text-xs font-semibold mb-1">
+            Interactive Evaluation Tool
+          </span>
+          <h3 class="text-xl font-display font-semibold text-gsites-text">Object Detection Confusion Matrix &amp; Metric Calculator</h3>
+          <p class="text-sm text-gsites-muted mt-0.5">
+            Enter True Positives (TP), False Positives (FP), and False Negatives (FN) from your validation run to compute Precision, Recall, and F1-Score live.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Inputs & 2x2 Matrix Visual (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-3.5 rounded-lg bg-emerald-50/60 border border-emerald-200">
+                <label for="calc-tp" class="block text-xs font-bold text-emerald-900 uppercase mb-1">True Positives (TP)</label>
+                <input id="calc-tp" type="number" min="0" value="142" oninput="calculateMetrics()" class="w-full px-3 py-2 rounded bg-white border border-emerald-300 font-mono text-base font-semibold text-gsites-text focus:outline-none focus:border-gsites-blue" />
+                <span class="text-[11px] text-emerald-800 mt-1 block">Correct box (IoU &ge; 0.50)</span>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-rose-50/60 border border-rose-200">
+                <label for="calc-fp" class="block text-xs font-bold text-rose-900 uppercase mb-1">False Positives (FP)</label>
+                <input id="calc-fp" type="number" min="0" value="18" oninput="calculateMetrics()" class="w-full px-3 py-2 rounded bg-white border border-rose-300 font-mono text-base font-semibold text-gsites-text focus:outline-none focus:border-gsites-blue" />
+                <span class="text-[11px] text-rose-800 mt-1 block">Ghost box or IoU &lt; 0.50</span>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-amber-50/60 border border-amber-200">
+                <label for="calc-fn" class="block text-xs font-bold text-amber-900 uppercase mb-1">False Negatives (FN)</label>
+                <input id="calc-fn" type="number" min="0" value="24" oninput="calculateMetrics()" class="w-full px-3 py-2 rounded bg-white border border-amber-300 font-mono text-base font-semibold text-gsites-text focus:outline-none focus:border-gsites-blue" />
+                <span class="text-[11px] text-amber-800 mt-1 block">Missed ground-truth object</span>
+              </div>
+            </div>
+
+            <!-- Visual Detection Confusion Matrix Grid -->
+            <div class="rounded-xl border border-gray-200 overflow-hidden bg-[#f8f9fa]">
+              <div class="px-4 py-2 bg-gray-100 border-b border-gray-200 text-xs font-semibold text-gsites-muted flex justify-between">
+                <span>Detection Confusion Matrix Structure</span>
+                <span class="font-mono">IoU Threshold = 0.50</span>
+              </div>
+              <div class="grid grid-cols-3 text-xs text-center divide-x divide-y divide-gray-200">
+                <div class="p-3 bg-gray-50 font-semibold text-gsites-muted"></div>
+                <div class="p-3 bg-gray-50 font-semibold text-gsites-text">Actual Object Present</div>
+                <div class="p-3 bg-gray-50 font-semibold text-gsites-text">Actual Background</div>
+
+                <div class="p-3 bg-gray-50 font-semibold text-gsites-text flex items-center justify-center">Predicted Box</div>
+                <div class="p-3 bg-emerald-50 text-emerald-900">
+                  <div class="font-mono font-bold text-base" id="matrix-tp">142</div>
+                  <div class="text-[11px]">True Positive (TP)</div>
+                </div>
+                <div class="p-3 bg-rose-50 text-rose-900">
+                  <div class="font-mono font-bold text-base" id="matrix-fp">18</div>
+                  <div class="text-[11px]">False Positive (FP)</div>
+                </div>
+
+                <div class="p-3 bg-gray-50 font-semibold text-gsites-text flex items-center justify-center">No Prediction</div>
+                <div class="p-3 bg-amber-50 text-amber-900">
+                  <div class="font-mono font-bold text-base" id="matrix-fn">24</div>
+                  <div class="text-[11px]">False Negative (FN)</div>
+                </div>
+                <div class="p-3 bg-white text-gray-400 italic flex items-center justify-center">
+                  N/A in Object Detection (Infinite background boxes)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Computed Results Panel (5 cols) -->
+          <div class="lg:col-span-5 bg-[#f8f9fa] rounded-xl border border-gray-200 p-5 space-y-4">
+            <h4 class="text-sm font-display font-semibold text-gsites-text border-b border-gray-200 pb-2">Computed Validation Metrics</h4>
+
+            <!-- Precision -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-gsites-text">Precision = TP / (TP + FP)</span>
+                <span id="res-precision" class="font-mono font-bold text-gsites-blue">88.75%</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                <div id="bar-precision" class="h-full bg-gsites-blue rounded-full transition-all duration-300" style="width: 88.75%"></div>
+              </div>
+            </div>
+
+            <!-- Recall -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-gsites-text">Recall = TP / (TP + FN)</span>
+                <span id="res-recall" class="font-mono font-bold text-emerald-600">85.54%</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                <div id="bar-recall" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 85.54%"></div>
+              </div>
+            </div>
+
+            <!-- F1 Score -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-gsites-text">F1-Score = 2 &middot; (P &middot; R) / (P + R)</span>
+                <span id="res-f1" class="font-mono font-bold text-indigo-600">87.12%</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                <div id="bar-f1" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 87.12%"></div>
+              </div>
+            </div>
+
+            <!-- Preset Scenarios -->
+            <div class="pt-2 border-t border-gray-200">
+              <div class="text-[11px] font-semibold text-gsites-muted uppercase mb-2">Load Example Scenarios:</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="setCalcPreset(142, 18, 24)" class="px-2.5 py-1 rounded bg-white border border-gray-300 hover:border-gsites-blue text-xs text-gsites-text transition">
+                  Balanced (conf=0.45)
+                </button>
+                <button onclick="setCalcPreset(161, 89, 5)" class="px-2.5 py-1 rounded bg-white border border-gray-300 hover:border-gsites-blue text-xs text-gsites-text transition">
+                  High Recall (conf=0.10)
+                </button>
+                <button onclick="setCalcPreset(94, 2, 72)" class="px-2.5 py-1 rounded bg-white border border-gray-300 hover:border-gsites-blue text-xs text-gsites-text transition">
+                  High Precision (conf=0.85)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 5: GOOGLE COLAB LABWORK ASSESSMENT (ALL YOLO26 FEATURES)       -->
+    <!-- =================================================================== -->
+    <div id="page-colab" class="course-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gsites-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Section 05 • Interactive Google Colab Assessment</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-gsites-text mt-1">Google Colab Labwork: Complete YOLO26 Feature Suite</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadColabNotebook()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 px-4 py-2 rounded-lg shadow-xs transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download Complete .ipynb
+          </button>
+          <button onclick="navigateTo('lab')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gsites-blue hover:text-gsites-blueDark bg-gsites-blueLight px-3.5 py-2 rounded-lg transition">
+            Next: Lab &amp; Rubric
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Colab Instructions & Live Completion Tracker -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+              <span>Google Colab T4 GPU Ready</span>
+              <span>&bull;</span>
+              <span>Zero Local Setup Required</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">
+              How to Complete the YOLO26 Feature Assessment in Google Colab
+            </h3>
+            <p class="text-sm text-gsites-muted leading-relaxed">
+              Open <a href="https://colab.research.google.com" target="_blank" rel="noopener noreferrer" class="text-gsites-blue underline font-medium">colab.research.google.com</a>, select <strong>Runtime &rarr; Change runtime type &rarr; T4 GPU</strong>, and execute each feature cell below (or click <strong>Download Complete .ipynb</strong> above to upload the full notebook directly). Check off each module below as you verify its outputs.
+            </p>
+          </div>
+
+          <!-- Progress Counter Card -->
+          <div class="bg-[#f8f9fa] border border-gray-200 rounded-xl p-4 lg:w-72 shrink-0">
+            <div class="flex items-center justify-between text-xs font-semibold text-gsites-text mb-1.5">
+              <span>Labwork Checklist Progress</span>
+              <span id="colab-progress-text" class="font-mono text-gsites-blue">0 / 9 Completed</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden mb-3">
+              <div id="colab-progress-bar" class="h-full bg-gsites-blue rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="text-[11px] text-gsites-muted">
+              Tick each cell's checkbox after verifying output tensors &amp; visualizations in Colab.
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Jump Feature Pills -->
+        <div class="mt-6 pt-5 border-t border-gray-200 flex flex-wrap gap-2">
+          <a href="#colab-cell-0" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">00. Colab Setup</a>
+          <a href="#colab-cell-1" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">01. Object Detection</a>
+          <a href="#colab-cell-2" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">02. Instance Seg</a>
+          <a href="#colab-cell-3" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">03. Semantic Seg</a>
+          <a href="#colab-cell-4" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">04. Depth Estimation</a>
+          <a href="#colab-cell-5" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">05. Pose Estimation</a>
+          <a href="#colab-cell-6" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">06. Oriented Boxes (OBB)</a>
+          <a href="#colab-cell-7" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">07. Classification</a>
+          <a href="#colab-cell-8" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gsites-blueLight hover:text-gsites-blue text-xs font-medium text-gsites-text transition">08. Tracking, Train, Val &amp; Export</a>
+        </div>
+      </div>
+
+      <!-- Dynamic Container for All 9 Google Colab Cells -->
+      <div id="colab-cells-container" class="space-y-6"></div>
+
+      <!-- Colab Labwork Assessment Rubric (100 Points) -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs overflow-hidden">
+        <div class="p-6 sm:px-8 border-b border-gsites-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">Google Colab Feature Assessment Rubric (100 Points)</h3>
+            <p class="text-sm text-gsites-muted mt-0.5">Submit your executed <code class="font-mono text-xs bg-gray-100 px-1 rounded">.ipynb</code> with all cell outputs preserved</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold self-start sm:self-auto">
+            All 8 YOLO26 Tasks Required
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#f8f9fa] border-b border-gsites-border text-xs font-semibold uppercase tracking-wider text-gsites-muted">
+                <th class="py-3.5 px-6">Colab Lab Module</th>
+                <th class="py-3.5 px-4">YOLO26 Weights</th>
+                <th class="py-3.5 px-4">Points</th>
+                <th class="py-3.5 px-6">Required Output &amp; Verification Deliverable</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+              <tr class="hover:bg-gray-50">
+                <td class="py-3.5 px-6 font-medium text-gsites-text">Cell 00 &amp; 01: Setup + Object Detection</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-gsites-blue">yolo26n.pt</td>
+                <td class="py-3.5 px-4 font-mono font-bold text-gsites-text">15 pts</td>
+                <td class="py-3.5 px-6 text-xs text-gsites-muted">T4 GPU verification log, annotated crosswalk image via <code class="font-mono">cv2_imshow</code>, and printed <code class="font-mono">xyxy</code> bounding-box tensor table.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-3.5 px-6 font-medium text-gsites-text">Cell 02 &amp; 03: Instance &amp; Semantic Segmentation</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-gsites-blue">yolo26n-seg.pt / -sem.pt</td>
+                <td class="py-3.5 px-4 font-mono font-bold text-gsites-text">20 pts</td>
+                <td class="py-3.5 px-6 text-xs text-gsites-muted">Binary instance mask pixel area calculation (%) and dense per-pixel semantic class distribution breakdown.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-3.5 px-6 font-medium text-gsites-text">Cell 04: Monocular Depth Estimation</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-gsites-blue">yolo26n-depth.pt</td>
+                <td class="py-3.5 px-4 font-mono font-bold text-gsites-text">10 pts</td>
+                <td class="py-3.5 px-6 text-xs text-gsites-muted">Side-by-side RGB vs. INFERNO relative depth heatmap and foreground/background depth delta analysis.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-3.5 px-6 font-medium text-gsites-text">Cell 05: Human Pose &amp; Keypoint Estimation</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-gsites-blue">yolo26n-pose.pt</td>
+                <td class="py-3.5 px-4 font-mono font-bold text-gsites-text">15 pts</td>
+                <td class="py-3.5 px-6 text-xs text-gsites-muted">17-keypoint skeleton overlay and trigonometric elbow/knee joint angle computation in degrees.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-3.5 px-6 font-medium text-gsites-text">Cell 06 &amp; 07: Oriented Boxes (OBB) &amp; Classification</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-gsites-blue">yolo26n-obb.pt / -cls.pt</td>
+                <td class="py-3.5 px-4 font-mono font-bold text-gsites-text">15 pts</td>
+                <td class="py-3.5 px-6 text-xs text-gsites-muted">Rotated aerial vehicle coordinates (<code class="font-mono">xywhr</code> in radians/degrees) and Top-5 classification softmax confidence scores.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-3.5 px-6 font-medium text-gsites-text">Cell 08: Multi-Object Tracking, Train, Val &amp; Export</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-gsites-blue">yolo26n.pt &rarr; ONNX</td>
+                <td class="py-3.5 px-4 font-mono font-bold text-gsites-text">25 pts</td>
+                <td class="py-3.5 px-6 text-xs text-gsites-muted">Persistent ByteTrack ID trajectories, <code class="font-mono">coco8.yaml</code> fine-tuning loss log, <code class="font-mono">model.val()</code> mAP50-95 report, and exported <code class="font-mono">.onnx</code> file size.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 6: HANDS-ON LAB ASSIGNMENT & SUBMISSION RUBRIC                 -->
+    <!-- =================================================================== -->
+    <div id="page-lab" class="course-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gsites-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gsites-blue">Section 06 • Course Assessment</span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-gsites-text mt-1">Lab 07: Benchmarking &amp; Stress-Testing YOLO26</h2>
+        </div>
+        <button onclick="copyLabMarkdown(this)" class="self-start sm:self-auto inline-flex items-center gap-2 text-sm font-medium text-white bg-gsites-blue hover:bg-gsites-blueDark px-4 py-2 rounded-lg shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copy Lab Spec for Google Sites / LMS
+        </button>
+      </div>
+
+      <!-- Lab Overview Banner -->
+      <div class="bg-gsites-blueLight/60 border border-blue-200 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-display font-semibold text-gsites-text">Assignment Objective &amp; Submission Format</h3>
+          <p class="text-sm text-gsites-muted">
+            Students will benchmark <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-blue-200">yolo26n.pt</code> against <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-blue-200">yolo26m.pt</code> (or <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-blue-200">yolo26x.pt</code>), evaluate validation metrics, and conduct a qualitative failure analysis on edge-case imagery. Submit a Jupyter Notebook (<code class="font-mono text-xs">.ipynb</code>) + 2-page PDF Technical Report.
+          </p>
+        </div>
+        <div class="shrink-0 bg-white px-4 py-3 rounded-lg border border-blue-200 text-center">
+          <div class="text-2xl font-display font-bold text-gsites-blue">100</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-gsites-muted">Total Points</div>
+        </div>
+      </div>
+
+      <!-- 4-Part Structured Lab Tasks -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Part 1 -->
+        <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded bg-blue-50 text-gsites-blue font-mono text-xs font-bold">PART 1 • 20 PTS</span>
+              <span class="text-xs text-gsites-muted">Reproducibility</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Environment Setup &amp; Hardware Profiling</h4>
+            <p class="text-sm text-gsites-muted mb-3">
+              Configure a clean virtual environment with <code class="font-mono text-xs bg-gray-100 px-1 rounded">ultralytics</code>. Log your Python version, PyTorch version, GPU/CPU hardware specs, and verify NMS-free end-to-end execution on a sample image.
+            </p>
+          </div>
+          <div class="bg-[#1e293b] text-slate-200 rounded-lg p-3 font-mono text-xs overflow-x-auto">
+            yolo predict model=yolo26n.pt source='https://ultralytics.com/images/bus.jpg'
+          </div>
+        </div>
+
+        <!-- Part 2 -->
+        <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded bg-blue-50 text-gsites-blue font-mono text-xs font-bold">PART 2 • 30 PTS</span>
+              <span class="text-xs text-gsites-muted">Latency vs. Accuracy</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Multi-Scale Inference &amp; Latency Benchmarking</h4>
+            <p class="text-sm text-gsites-muted mb-3">
+              Run inference over a 50-image street/campus dataset comparing <code class="font-mono text-xs bg-gray-100 px-1 rounded">yolo26n.pt</code> vs. <code class="font-mono text-xs bg-gray-100 px-1 rounded">yolo26m.pt</code>. Record average preprocess, inference, and postprocess milliseconds per frame, plus ONNX export file sizes.
+            </p>
+          </div>
+          <div class="bg-[#1e293b] text-slate-200 rounded-lg p-3 font-mono text-xs overflow-x-auto">
+            yolo export model=yolo26n.pt format=onnx simplify=True
+          </div>
+        </div>
+
+        <!-- Part 3 -->
+        <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded bg-blue-50 text-gsites-blue font-mono text-xs font-bold">PART 3 • 25 PTS</span>
+              <span class="text-xs text-gsites-muted">Quantitative Metrics</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Validation Split Evaluation &amp; Curve Analysis</h4>
+            <p class="text-sm text-gsites-muted mb-3">
+              Execute <code class="font-mono text-xs bg-gray-100 px-1 rounded">model.val(data="coco128.yaml", plots=True)</code>. Include <code class="font-mono text-xs bg-gray-100 px-1 rounded">PR_curve.png</code> and <code class="font-mono text-xs bg-gray-100 px-1 rounded">confusion_matrix.png</code> in your report and identify the optimal F1 confidence threshold.
+            </p>
+          </div>
+          <div class="bg-[#1e293b] text-slate-200 rounded-lg p-3 font-mono text-xs overflow-x-auto">
+            yolo val model=yolo26m.pt data=coco128.yaml imgsz=640
+          </div>
+        </div>
+
+        <!-- Part 4 -->
+        <div class="bg-white rounded-xl border border-gsites-border shadow-xs p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded bg-blue-50 text-gsites-blue font-mono text-xs font-bold">PART 4 • 25 PTS</span>
+              <span class="text-xs text-gsites-muted">Robustness Audit</span>
+            </div>
+            <h4 class="text-base font-display font-semibold text-gsites-text mb-2">Out-of-Distribution Edge-Case Stress Testing</h4>
+            <p class="text-sm text-gsites-muted mb-3">
+              Capture or curate 10 challenging real-world test images covering (a) low-light/night scenes, (b) motion blur, (c) heavy occlusion, and (d) tiny distant targets. Document 3 concrete failure cases and propose mitigation strategies.
+            </p>
+          </div>
+          <div class="bg-[#1e293b] text-slate-200 rounded-lg p-3 font-mono text-xs overflow-x-auto">
+            yolo predict model=yolo26m.pt source=./stress_test_imgs/ conf=0.25 save=True
+          </div>
+        </div>
+      </div>
+
+      <!-- Grading Rubric Table (100 Points Total) -->
+      <div class="bg-white rounded-xl border border-gsites-border shadow-xs overflow-hidden">
+        <div class="p-6 sm:px-8 border-b border-gsites-border">
+          <h3 class="text-lg sm:text-xl font-display font-semibold text-gsites-text">Lab 07 Grading Rubric (100 Points Total)</h3>
+          <p class="text-sm text-gsites-muted mt-0.5">Standardized evaluation criteria for TA and instructor grading</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#f8f9fa] border-b border-gsites-border text-xs font-semibold uppercase tracking-wider text-gsites-muted">
+                <th class="py-3.5 px-6">Rubric Criterion</th>
+                <th class="py-3.5 px-4 w-24">Points</th>
+                <th class="py-3.5 px-4">Exemplary (90–100%)</th>
+                <th class="py-3.5 px-4">Developing (60–89%)</th>
+                <th class="py-3.5 px-6">Needs Improvement (&lt;60%)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+              <tr class="hover:bg-gray-50">
+                <td class="py-4 px-6 font-medium text-gsites-text">1. Environment &amp; Reproducibility</td>
+                <td class="py-4 px-4 font-mono font-bold text-gsites-blue">20 pts</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Clean notebook runs top-to-bottom without errors; hardware specs, PyTorch/CUDA versions, and NMS-free architecture notes clearly documented.</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Code runs with minor path edits; basic hardware summary included.</td>
+                <td class="py-4 px-6 text-xs text-gsites-muted">Missing dependency logs or broken execution cells.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-4 px-6 font-medium text-gsites-text">2. Latency &amp; Export Benchmarking</td>
+                <td class="py-4 px-4 font-mono font-bold text-gsites-blue">30 pts</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Accurate side-by-side timing tables (preprocess/inference/postprocess) across yolo26n &amp; yolo26m plus verified ONNX export size comparison.</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Compares two models with total latency only; ONNX export attempted.</td>
+                <td class="py-4 px-6 text-xs text-gsites-muted">Only a single model tested or missing timing measurements.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-4 px-6 font-medium text-gsites-text">3. Quantitative Validation &amp; Curves</td>
+                <td class="py-4 px-4 font-mono font-bold text-gsites-blue">25 pts</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Correctly reports mAP50, mAP50-95, Precision, Recall; accurately interprets PR_curve, F1_curve optimal conf, and confusion matrix errors.</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Reports scalar mAP values and attaches plots with surface-level commentary.</td>
+                <td class="py-4 px-6 text-xs text-gsites-muted">Confuses mAP50 with accuracy or omits validation curves.</td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="py-4 px-6 font-medium text-gsites-text">4. Edge-Case Stress Testing &amp; Analysis</td>
+                <td class="py-4 px-4 font-mono font-bold text-gsites-blue">25 pts</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Tests all 4 edge conditions (low light, blur, occlusion, tiny targets) with annotated visual examples and actionable engineering mitigations.</td>
+                <td class="py-4 px-4 text-xs text-gsites-muted">Tests 2–3 edge conditions with brief observations of false positives/negatives.</td>
+                <td class="py-4 px-6 text-xs text-gsites-muted">Uses only clean stock images without stress-case diagnostics.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- GOOGLE SITES ACADEMIC FOOTER                                          -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-gsites-border mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gsites-muted">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-gsites-text">Computer Vision</span>
+        <span>&bull;</span>
+        <span>Module 07: Ultralytics YOLO26 Object Detection</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="navigateTo('home')" class="hover:text-gsites-blue transition">Overview</button>
+        <button onclick="navigateTo('architecture')" class="hover:text-gsites-blue transition">Setup</button>
+        <button onclick="navigateTo('inference')" class="hover:text-gsites-blue transition">Inference</button>
+        <button onclick="navigateTo('testing')" class="hover:text-gsites-blue transition">Validation</button>
+        <button onclick="navigateTo('colab')" class="hover:text-gsites-blue transition">Colab Labwork</button>
+        <button onclick="navigateTo('lab')" class="hover:text-gsites-blue transition">Lab Rubric</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Banner (Non-blocking feedback instead of alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 bg-[#202124] text-white text-xs sm:text-sm px-4 py-3 rounded-lg shadow-lg flex items-center gap-2.5 border border-gray-700 pointer-events-none">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE JAVASCRIPT LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. GOOGLE SITES NAVIGATION & VIEW MODE STATE
+    // -----------------------------------------------------------------------
+    let currentPage = 'home';
+    let viewMode = 'paged'; // 'paged' | 'all'
+
+    function navigateTo(pageId) {
+      currentPage = pageId;
+
+      // Update desktop nav active underline
+      document.querySelectorAll('.gsites-nav-btn').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      // Update mobile nav highlight
+      document.querySelectorAll('[data-nav-mobile]').forEach(btn => {
+        if (btn.dataset.navMobile === pageId) {
+          btn.classList.add('bg-gsites-blueLight', 'text-gsites-blue');
+          btn.classList.remove('text-gsites-muted');
+        } else {
+          btn.classList.remove('bg-gsites-blueLight', 'text-gsites-blue');
+          btn.classList.add('text-gsites-muted');
+        }
+      });
+
+      if (viewMode === 'paged') {
+        document.querySelectorAll('.course-section').forEach(sec => {
+          sec.classList.add('hidden');
+        });
+        const target = document.getElementById('page-' + pageId);
+        if (target) {
+          target.classList.remove('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // In Full Module Scroll mode, smoothly scroll to the requested section
+        const target = document.getElementById('page-' + pageId);
+        if (target) {
+          const yOffset = -80;
+          const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }
+
+      // Redraw simulator canvas if inference section becomes visible
+      if (pageId === 'inference' || viewMode === 'all') {
+        requestAnimationFrame(resizeAndDrawSimulator);
+      }
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnPaged = document.getElementById('mode-paged');
+      const btnAll = document.getElementById('mode-all');
+
+      if (mode === 'paged') {
+        btnPaged.className = 'px-2.5 py-1 rounded text-[11px] font-medium bg-[#1a73e8] text-white transition';
+        btnAll.className = 'px-2.5 py-1 rounded text-[11px] font-medium text-gray-300 hover:text-white transition';
+        navigateTo(currentPage);
+      } else {
+        btnAll.className = 'px-2.5 py-1 rounded text-[11px] font-medium bg-[#1a73e8] text-white transition';
+        btnPaged.className = 'px-2.5 py-1 rounded text-[11px] font-medium text-gray-300 hover:text-white transition';
+        document.querySelectorAll('.course-section').forEach(sec => {
+          sec.classList.remove('hidden');
+        });
+        requestAnimationFrame(resizeAndDrawSimulator);
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function toggleAccordion(id) {
+      const content = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+      content.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. CLIPBOARD UTILITIES (Safe execCommand fallback for iframes)
+    // -----------------------------------------------------------------------
+    // 6. GOOGLE COLAB LABWORK CELLS & .IPYNB NOTEBOOK GENERATOR
+    // -----------------------------------------------------------------------
+    const colabFeatureCells = [
+      {
+        id: 'colab-cell-0',
+        badge: 'CELL 00 • SETUP',
+        title: 'Colab Environment Setup, T4 GPU Check & Sample Media',
+        weights: 'ultralytics >= 8.4',
+        deliverable: 'Verify NVIDIA Tesla T4 GPU availability and download standard Ultralytics test images & video.',
+        code: `# ============================================================================
+# CELL 00: Google Colab Environment Setup & Sample Media Preparation
+# ============================================================================
+!pip install -q ultralytics opencv-python-headless matplotlib
+
+import torch
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from ultralytics import YOLO
+from google.colab.patches import cv2_imshow
+
+print(f"PyTorch Version : {torch.__version__}")
+print(f"CUDA Available  : {torch.cuda.is_available()}")
+if torch.cuda.is_available():
+    print(f"Colab GPU       : {torch.cuda.get_device_name(0)}")
+
+# Download sample images for multi-task YOLO26 labs
+!wget -q -O bus.jpg https://ultralytics.com/images/bus.jpg
+!wget -q -O zidane.jpg https://ultralytics.com/images/zidane.jpg
+print("Sample media downloaded: bus.jpg, zidane.jpg")`
+      },
+      {
+        id: 'colab-cell-1',
+        badge: 'CELL 01 • DETECTION',
+        title: 'Feature 1: End-to-End NMS-Free Object Detection',
+        weights: 'yolo26n.pt',
+        deliverable: 'Extract xyxy bounding coordinates, confidence scores, and class names without NMS post-processing.',
+        code: `# ============================================================================
+# CELL 01: YOLO26 End-to-End NMS-Free Object Detection
+# ============================================================================
+det_model = YOLO("yolo26n.pt")  # Loads native 1-to-1 NMS-free detection head
+
+# Run inference on bus.jpg
+results = det_model.predict(source="bus.jpg", conf=0.30, imgsz=640)
+res = results[0]
+
+print(f"Total objects detected: {len(res.boxes)} | Inference time: {res.speed['inference']:.2f} ms")
+for box in res.boxes:
+    cls_id = int(box.cls[0])
+    cls_name = det_model.names[cls_id]
+    conf = float(box.conf[0])
+    x1, y1, x2, y2 = [round(v, 1) for v in box.xyxy[0].tolist()]
+    print(f"  -> {cls_name:<10} | conf={conf:.3f} | box=[{x1}, {y1}, {x2}, {y2}]")
+
+# Display annotated frame inline in Google Colab
+cv2_imshow(res.plot())`
+      },
+      {
+        id: 'colab-cell-2',
+        badge: 'CELL 02 • INSTANCE SEG',
+        title: 'Feature 2: Instance Segmentation & Pixel Area Profiling',
+        weights: 'yolo26n-seg.pt',
+        deliverable: 'Extract per-instance binary segmentation masks and compute pixel coverage percentage.',
+        code: `# ============================================================================
+# CELL 02: YOLO26 Instance Segmentation (Pixel-Level Object Masks)
+# ============================================================================
+seg_model = YOLO("yolo26n-seg.pt")
+
+seg_results = seg_model.predict(source="bus.jpg", conf=0.35)[0]
+total_pixels = seg_results.orig_shape[0] * seg_results.orig_shape[1]
+
+if seg_results.masks is not None:
+    masks = seg_results.masks.data.cpu().numpy()  # Shape: (N, H, W)
+    print(f"Extracted {len(masks)} instance masks (resolution: {masks.shape[1]}x{masks.shape[2]}):")
+    for idx, mask in enumerate(masks):
+        cls_name = seg_model.names[int(seg_results.boxes.cls[idx])]
+        area_px = int(mask.sum())
+        pct = (area_px / (mask.shape[0] * mask.shape[1])) * 100
+        print(f"  Instance #{idx+1} [{cls_name:<8}]: {area_px:>6} px ({pct:.2f}% of frame)")
+
+cv2_imshow(seg_results.plot())`
+      },
+      {
+        id: 'colab-cell-3',
+        badge: 'CELL 03 • SEMANTIC SEG',
+        title: 'Feature 3: Dense Semantic Segmentation',
+        weights: 'yolo26n-sem.pt',
+        deliverable: 'Generate dense per-pixel scene class maps and summarize dominant semantic regions.',
+        code: `# ============================================================================
+# CELL 03: YOLO26 Semantic Segmentation (Dense Scene Parsing)
+# ============================================================================
+sem_model = YOLO("yolo26n-sem.pt")
+
+sem_results = sem_model.predict(source="bus.jpg", imgsz=640)[0]
+
+# Analyze per-pixel semantic class distribution
+if sem_results.masks is not None:
+    sem_masks = sem_results.masks.data.cpu().numpy()
+    for i, cls_tensor in enumerate(sem_results.boxes.cls):
+        label = sem_model.names[int(cls_tensor)]
+        coverage = sem_masks[i].mean() * 100
+        print(f"  Semantic Class '{label}': covers {coverage:.2f}% of image area")
+
+cv2_imshow(sem_results.plot())`
+      },
+      {
+        id: 'colab-cell-4',
+        badge: 'CELL 04 • DEPTH',
+        title: 'Feature 4: Monocular Relative Depth Estimation',
+        weights: 'yolo26n-depth.pt',
+        deliverable: 'Predict dense monocular depth maps from a single RGB image and visualize with INFERNO colormap.',
+        code: `# ============================================================================
+# CELL 04: YOLO26 Monocular Depth Estimation
+# ============================================================================
+depth_model = YOLO("yolo26n-depth.pt")
+
+depth_res = depth_model.predict(source="bus.jpg", imgsz=640)[0]
+annotated_depth = depth_res.plot()
+
+# Side-by-side comparison of RGB input vs. YOLO26 predicted depth map
+orig_rgb = cv2.cvtColor(cv2.imread("bus.jpg"), cv2.COLOR_BGR2RGB)
+depth_rgb = cv2.cvtColor(annotated_depth, cv2.COLOR_BGR2RGB)
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+axes[0].imshow(orig_rgb); axes[0].set_title("Input RGB Frame"); axes[0].axis("off")
+axes[1].imshow(depth_rgb); axes[1].set_title("YOLO26 Monocular Depth Map"); axes[1].axis("off")
+plt.tight_layout()
+plt.show()`
+      },
+      {
+        id: 'colab-cell-5',
+        badge: 'CELL 05 • POSE',
+        title: 'Feature 5: Human Pose & 17-Keypoint Skeleton Estimation',
+        weights: 'yolo26n-pose.pt',
+        deliverable: 'Extract 17 COCO body keypoints and calculate elbow joint flexion angle using NumPy vectors.',
+        code: `# ============================================================================
+# CELL 05: YOLO26 Human Pose Estimation & Joint Angle Trigonometry
+# ============================================================================
+pose_model = YOLO("yolo26n-pose.pt")
+pose_res = pose_model.predict(source="zidane.jpg", conf=0.35)[0]
+
+def compute_angle(a, b, c):
+    """Compute angle ABC (in degrees) given three 2D keypoints."""
+    ba = np.array(a) - np.array(b)
+    bc = np.array(c) - np.array(b)
+    cosine = np.dot(ba, bc) / (np.linalg.norm(ba) * np.linalg.norm(bc) + 1e-6)
+    return float(np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0))))
+
+if pose_res.keypoints is not None:
+    kpts = pose_res.keypoints.xy.cpu().numpy()  # Shape: (num_people, 17, 2)
+    for person_idx, person in enumerate(kpts):
+        # COCO Keypoints: 5=Left Shoulder, 7=Left Elbow, 9=Left Wrist
+        left_elbow_deg = compute_angle(person[5], person[7], person[9])
+        print(f"Person #{person_idx+1}: Left Elbow Angle = {left_elbow_deg:.1f} deg")
+
+cv2_imshow(pose_res.plot())`
+      },
+      {
+        id: 'colab-cell-6',
+        badge: 'CELL 06 • OBB',
+        title: 'Feature 6: Oriented Bounding Boxes (Rotated Detection)',
+        weights: 'yolo26n-obb.pt',
+        deliverable: 'Detect rotated objects and extract [center_x, center_y, width, height, rotation_rad].',
+        code: `# ============================================================================
+# CELL 06: YOLO26 Oriented Bounding Boxes (OBB) for Aerial / Rotated Targets
+# ============================================================================
+obb_model = YOLO("yolo26n-obb.pt")
+
+# Create a rotated synthetic test canvas or pass an aerial image
+img = cv2.imread("bus.jpg")
+h, w = img.shape[:2]
+M = cv2.getRotationMatrix2D((w // 2, h // 2), angle=28, scale=0.85)
+rotated_img = cv2.warpAffine(img, M, (w, h))
+
+obb_res = obb_model.predict(source=rotated_img, conf=0.25)[0]
+if obb_res.obb is not None:
+    for box in obb_res.obb.xywhr.cpu().numpy():
+        cx, cy, bw, bh, rad = box
+        print(f"OBB -> center=({cx:.1f}, {cy:.1f}), size=({bw:.1f}x{bh:.1f}), angle={np.degrees(rad):.1f} deg")
+
+cv2_imshow(obb_res.plot())`
+      },
+      {
+        id: 'colab-cell-7',
+        badge: 'CELL 07 • CLASSIFICATION',
+        title: 'Feature 7: Whole-Image Classification & Top-5 Softmax Confidence',
+        weights: 'yolo26n-cls.pt',
+        deliverable: 'Extract Top-1 and Top-5 ImageNet class probabilities with confidence-threshold gating.',
+        code: `# ============================================================================
+# CELL 07: YOLO26 Image Classification (Top-1 & Top-5 Probabilities)
+# ============================================================================
+cls_model = YOLO("yolo26n-cls.pt")
+
+cls_res = cls_model.predict(source="bus.jpg")[0]
+probs = cls_res.probs
+
+print(f"Top-1 Prediction: {cls_model.names[probs.top1]} ({probs.top1conf:.4f})")
+print("Top-5 Ranked Predictions:")
+for rank, (idx, conf) in enumerate(zip(probs.top5, probs.top5conf.tolist()), start=1):
+    print(f"  #{rank}: {cls_model.names[idx]:<20} -> {conf*100:.2f}%")`
+      },
+      {
+        id: 'colab-cell-8',
+        badge: 'CELL 08 • TRACK / VAL / EXPORT',
+        title: 'Feature 8: Multi-Object Tracking, Fine-Tuning, Validation & ONNX Export',
+        weights: 'yolo26n.pt -> .onnx',
+        deliverable: 'Run persistent ByteTrack tracking, fine-tune 3 epochs on coco8.yaml, validate mAP, and export ONNX.',
+        code: `# ============================================================================
+# CELL 08: Multi-Object Tracking, Custom Training, Validation & ONNX Export
+# ============================================================================
+import os
+
+model = YOLO("yolo26n.pt")
+
+# 1. Persistent Multi-Object Tracking across sequential frames (ByteTrack)
+frame_seq = ["bus.jpg", "bus.jpg", "bus.jpg"]  # Replace with 'traffic.mp4' for video
+for frame_idx, f_path in enumerate(frame_seq):
+    track_res = model.track(source=f_path, persist=True, tracker="bytetrack.yaml", verbose=False)[0]
+    ids = track_res.boxes.id.int().tolist() if track_res.boxes.id is not None else []
+    print(f"Frame {frame_idx+1} Active Track IDs: {ids}")
+
+# 2. Quick Fine-Tuning Demo on COCO8 (3 epochs with MuSGD + ProgLoss + STAL)
+train_results = model.train(data="coco8.yaml", epochs=3, imgsz=640, plots=False)
+
+# 3. Quantitative Validation Metrics (mAP50 & mAP50-95)
+val_metrics = model.val(data="coco8.yaml", imgsz=640)
+print(f"Validation mAP50: {val_metrics.box.map50:.4f} | mAP50-95: {val_metrics.box.map:.4f}")
+
+# 4. Edge Deployment Export to Simplified ONNX (DFL-Free Graph)
+onnx_path = model.export(format="onnx", imgsz=640, simplify=True)
+size_mb = os.path.getsize(onnx_path) / (1024 * 1024)
+print(f"Exported Edge Model: {onnx_path} ({size_mb:.2f} MB)")`
+      }
+    ];
+
+    const completedColabCells = new Set();
+
+    function renderColabCells() {
+      const container = document.getElementById('colab-cells-container');
+      if (!container) return;
+
+      container.innerHTML = colabFeatureCells.map((cell, idx) => `
+        <div id="${cell.id}" class="bg-white rounded-xl border border-gsites-border shadow-xs overflow-hidden scroll-mt-24">
+          <div class="p-5 sm:px-7 border-b border-gsites-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f8f9fa]">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-xs font-bold">${cell.badge}</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-gsites-blue font-mono text-xs font-medium border border-blue-200">${cell.weights}</span>
+              </div>
+              <h4 class="text-base sm:text-lg font-display font-semibold text-gsites-text">${cell.title}</h4>
+            </div>
+
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-gray-300 hover:border-gsites-blue cursor-pointer select-none self-start sm:self-auto transition">
+              <input type="checkbox" onchange="toggleColabCellDone(${idx}, this.checked)" class="w-4 h-4 rounded text-gsites-blue focus:ring-0 cursor-pointer" />
+              <span class="text-xs font-medium text-gsites-text">Mark Executed</span>
+            </label>
+          </div>
+
+          <div class="p-5 sm:px-7 space-y-4">
+            <div class="text-xs sm:text-sm text-gsites-muted flex items-start gap-2">
+              <span class="font-semibold text-gsites-text shrink-0">Lab Deliverable:</span>
+              <span>${cell.deliverable}</span>
+            </div>
+
+            <div class="rounded-lg overflow-hidden bg-[#1e293b] text-gray-100 border border-slate-700">
+              <div class="flex items-center justify-between px-4 py-2 bg-[#0f172a] border-b border-slate-700 text-xs text-slate-400">
+                <span class="font-mono text-slate-300">Google Colab Python Cell [${idx}]</span>
+                <button onclick="copyCodeBlock('colab-code-${idx}', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy Cell</span>
+                </button>
+              </div>
+              <pre id="colab-code-${idx}" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed text-slate-100"></pre>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Safely populate code text without HTML escaping glitches
+      colabFeatureCells.forEach((cell, idx) => {
+        const pre = document.getElementById(`colab-code-${idx}`);
+        if (pre) pre.textContent = cell.code;
+      });
+    }
+
+    function toggleColabCellDone(idx, isChecked) {
+      if (isChecked) {
+        completedColabCells.add(idx);
+      } else {
+        completedColabCells.delete(idx);
+      }
+      const total = colabFeatureCells.length;
+      const count = completedColabCells.size;
+      const pct = Math.round((count / total) * 100);
+
+      const textEl = document.getElementById('colab-progress-text');
+      const barEl = document.getElementById('colab-progress-bar');
+      if (textEl) textEl.textContent = `${count} / ${total} Completed`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      if (count === total) {
+        showToast('All 9 Colab cells marked complete! Ready for .ipynb submission.');
+      }
+    }
+
+    function downloadColabNotebook() {
+      const cells = [
+        {
+          cell_type: 'markdown',
+          metadata: {},
+          source: [
+            '# Computer Vision — Module 07: Ultralytics YOLO26 Feature Labwork Assessment\n',
+            'Execute every code cell below in Google Colab (`Runtime -> Change runtime type -> T4 GPU`) and submit the completed `.ipynb` with all outputs preserved.'
+          ]
+        }
+      ];
+
+      colabFeatureCells.forEach(item => {
+        cells.push({
+          cell_type: 'markdown',
+          metadata: {},
+          source: [`### ${item.title} (\`${item.weights}\`)\n**Deliverable:** ${item.deliverable}`]
+        });
+        cells.push({
+          cell_type: 'code',
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: item.code.split('\n').map((line, i, arr) => (i < arr.length - 1 ? line + '\n' : line))
+        });
+      });
+
+      const notebook = {
+        nbformat: 4,
+        nbformat_minor: 5,
+        metadata: {
+          colab: { name: 'Computer_Vision_YOLO26_Labwork.ipynb', provenance: [] },
+          kernelspec: { name: 'python3', display_name: 'Python 3' },
+          accelerator: 'GPU'
+        },
+        cells: cells
+      };
+
+      const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/x-ipynb+json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Computer_Vision_YOLO26_Labwork.ipynb';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Computer_Vision_YOLO26_Labwork.ipynb!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('resize', () => {
+      if (currentPage === 'inference' || viewMode === 'all') {
+        resizeAndDrawSimulator();
+      }
+    });
+
+    window.onload = function () {
+      switchCodeLang('python');
+      calculateMetrics();
+      resizeAndDrawSimulator();
+      renderColabCells();
+    };
+  </script>
+</body>
+</html>
